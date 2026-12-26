@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="es" data-version="1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Prompt Studio Audiovisual · Diseña prompts optimizados para Reels, Shorts y vídeos con IA. Importación inteligente, 12 secciones configurables, exportación TXT/JSON y tema claro/oscuro.">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Prompt Studio · Audiovisual">
+<meta property="og:description" content="Generador de prompts para modelos de vídeo IA (Sora, Veo 3, Runway, Kling, Luma…)">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<title>Prompt Studio · Audiovisual v1.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Cpolygon points='12,9 12,23 24,16' fill='white'/%3E%3C/svg%3E">
+
+<!-- Tema aplicado antes del paint para evitar flash -->
+<script>
+(function(){
+  try {
+    var pref = localStorage.getItem('theme-preference') || 'system';
+    var theme = pref === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : pref;
+    document.documentElement.setAttribute('data-theme', theme);
+    window.__themePref = pref;
+  } catch(e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    window.__themePref = 'system';
+  }
+})();
+</script>
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  /* ===================== TEMA OSCURO (default) ===================== */
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#0f1219; --line:#232838;
+    --txt:#e6e9f0; --muted:#8b93a7; --accent:#7c5cff; --accent2:#22d3ee;
+    --input-bg:#0a0d13; --input-border:#262c3c; --input-focus:rgba(124,92,255,.15);
+    --chip-bg:#0a0d13; --chip-border:#262c3c; --chip-txt:#939db3;
+    --chip-hover-border:#4a5578; --chip-hover-txt:#dfe5f0;
+    --chip-active-bg:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.22));
+    --chip-active-border:#7c5cff; --chip-active-txt:#fff;
+    --chip-active-shadow:0 0 14px rgba(124,92,255,.28);
+    --body-bg-1:#1a1436; --body-bg-2:#0a2b33;
+    --scrollbar:#2a3145;
+    --topbar-bg:rgba(15,18,25,.75);
+    --tabbar-bg:#0d1017; --tab-bg:#171b26; --tab-border:#2a3145;
+    --tab-txt:#8b93a7; --tab-active-txt:#fff;
+    --preview-bg:var(--panel2); --output-txt:#c3cce0;
+    --preview-shadow:0 12px 44px rgba(0,0,0,.4);
+    --range-track:#222839; --range-thumb-border:#0a0d13;
+    --btn-primary-text:#0a0a12;
+    --range-num-bg:#0a0d13;
+  }
+
+  /* ===================== TEMA CLARO ===================== */
+  :root[data-theme="light"]{
+    --bg:#eef1f8; --panel:#ffffff; --panel2:#f7f8fc; --line:#e1e5ef;
+    --txt:#1a1d26; --muted:#6b7385; --accent:#6a4dff; --accent2:#0891b2;
+    --input-bg:#ffffff; --input-border:#d5dae6; --input-focus:rgba(106,77,255,.12);
+    --chip-bg:#ffffff; --chip-border:#d5dae6; --chip-txt:#6b7385;
+    --chip-hover-border:#b0b8cc; --chip-hover-txt:#2a2f3d;
+    --chip-active-bg:linear-gradient(135deg,rgba(106,77,255,.22),rgba(8,145,178,.18));
+    --chip-active-border:#6a4dff; --chip-active-txt:#1a1d26;
+    --chip-active-shadow:0 2px 8px rgba(106,77,255,.2);
+    --body-bg-1:#e6e3ff; --body-bg-2:#d8f1f5;
+    --scrollbar:#c4cad8;
+    --topbar-bg:rgba(255,255,255,.8);
+    --tabbar-bg:#eef0f7; --tab-bg:#ffffff; --tab-border:#d5dae6;
+    --tab-txt:#6b7385; --tab-active-txt:#1a1d26;
+    --preview-bg:#f7f8fc; --output-txt:#2a2f3d;
+    --preview-shadow:0 8px 24px rgba(0,0,0,.06);
+    --range-track:#d5dae6; --range-thumb-border:#ffffff;
+    --btn-primary-text:#ffffff;
+    --range-num-bg:#ffffff;
+  }
+
+  html{height:100%}
+  body{
+    height:100%; min-height:100dvh;
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, var(--body-bg-1) 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 110%, var(--body-bg-2) 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);display:flex;flex-direction:column;overflow:hidden;
+    transition:background-color .2s, color .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- HEADER ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px 20px;border-bottom:1px solid var(--line);
+    background:var(--topbar-bg);backdrop-filter:blur(12px);flex-wrap:wrap;
+    transition:background-color .2s, border-color .2s;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:40px;height:40px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 6px 24px rgba(124,92,255,.4);
+  }
+  .brand h1{font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .brand h1 span{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand h1 .version{
+    font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;
+    padding:2px 7px;border-radius:5px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;vertical-align:middle;text-transform:uppercase;
+  }
+  .brand p{font-size:11px;color:var(--muted);margin-top:2px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;
+    padding:9px 15px;border-radius:9px;border:1px solid var(--line);cursor:pointer;
+    background:var(--tab-bg);color:var(--txt);transition:.16s;
+    min-height:38px;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:var(--accent);background:var(--panel)}
+  .btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;color:var(--btn-primary-text);box-shadow:0 6px 20px rgba(124,92,255,.35);
+  }
+  .btn.primary:hover{box-shadow:0 8px 26px rgba(124,92,255,.5)}
+  .btn.danger:hover{border-color:#a33a52;color:#e85d7c}
+  .theme-btn{font-size:15px;padding:8px 11px;line-height:1;min-height:38px}
+
+  /* ---------- LAYOUT ---------- */
+  main{
+    flex:1;display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+    gap:16px;padding:16px 20px 20px;overflow:hidden;min-height:0;
+  }
+  #form{overflow-y:auto;padding-right:8px;min-height:0}
+  #form::-webkit-scrollbar,#output::-webkit-scrollbar{width:9px}
+  #form::-webkit-scrollbar-thumb,#output::-webkit-scrollbar-thumb{
+    background:var(--scrollbar);border-radius:9px;border:2px solid transparent;background-clip:content-box;
+  }
+  #form::-webkit-scrollbar-track,#output::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- IMPORT PANEL ---------- */
+  .import-panel{
+    background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:13px;margin-bottom:10px;overflow:hidden;
+    transition:.2s;
+  }
+  .import-header{
+    padding:11px 15px;font-size:12px;font-weight:800;letter-spacing:.03em;
+    display:flex;align-items:center;gap:8px;color:var(--txt);
+    background:linear-gradient(90deg, rgba(124,92,255,.10), transparent);
+  }
+  .import-header .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 0 10px rgba(124,92,255,.8);
+  }
+  .import-body{padding:12px 15px 15px}
+  #importText{min-height:110px;font-size:12.5px}
+  .import-actions{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .import-count{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:700}
+  .import-hint{font-size:10.5px;color:var(--muted);margin-top:8px}
+
+  /* Sugerencias */
+  .suggestions{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .suggest-title{
+    font-size:11.5px;font-weight:800;margin-bottom:8px;
+    color:var(--accent2);text-transform:uppercase;letter-spacing:.06em;
+  }
+  .suggest-list{
+    display:flex;flex-direction:column;gap:5px;
+    max-height:300px;overflow-y:auto;padding-right:4px;
+  }
+  .suggest-list::-webkit-scrollbar{width:7px}
+  .suggest-list::-webkit-scrollbar-thumb{
+    background:var(--scrollbar);border-radius:7px;border:2px solid transparent;background-clip:content-box;
+  }
+  .suggest-row{
+    display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center;
+    padding:6px 9px;border-radius:7px;
+    background:var(--input-bg);border:1px solid var(--input-border);
+    font-size:11.5px;cursor:pointer;transition:.12s;
+  }
+  .suggest-row:hover{border-color:var(--accent)}
+  .suggest-row input[type=checkbox]{width:auto;margin:0;accent-color:var(--accent);cursor:pointer}
+  .suggest-field{
+    font-weight:800;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.04em;font-size:9.5px;white-space:nowrap;
+  }
+  .suggest-value{
+    color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .suggest-conf{
+    font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .conf-alta{background:rgba(34,211,238,.16);color:var(--accent2)}
+  .conf-media{background:rgba(124,92,255,.16);color:var(--accent)}
+  .conf-baja{background:rgba(139,147,167,.16);color:var(--muted)}
+  .suggest-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .suggest-empty{
+    font-size:12px;color:var(--muted);text-align:center;padding:14px;font-style:italic;
+  }
+
+  /* ---------- ACCORDION ---------- */
+  details{
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;
+    margin-bottom:10px;overflow:hidden;transition:.16s;
+  }
+  details[open]{border-color:var(--accent);box-shadow:0 4px 22px rgba(0,0,0,.15)}
+  summary{
+    padding:12px 15px;cursor:pointer;font-weight:700;font-size:12.5px;letter-spacing:.03em;
+    list-style:none;display:flex;align-items:center;gap:9px;user-select:none;color:var(--txt);
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{
+    content:'';width:7px;height:7px;border-radius:50%;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 0 10px rgba(124,92,255,.8);
+  }
+  summary::after{content:'⌄';margin-left:auto;color:var(--muted);font-size:14px;transition:.2s}
+  details[open] summary::after{transform:rotate(180deg)}
+  details[open] summary{border-bottom:1px solid var(--line);background:var(--panel2)}
+  .body{padding:13px 15px 15px}
+
+  /* ---------- FIELDS ---------- */
+  .f{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;
+     letter-spacing:.07em;font-weight:700;margin-bottom:5px}
+  input:not([type=range]):not([type=checkbox]),select,textarea{
+    width:100%;background:var(--input-bg);border:1px solid var(--input-border);color:var(--txt);
+    border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:inherit;
+    outline:none;transition:.15s;
+  }
+  textarea{resize:vertical;min-height:56px;line-height:1.5}
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px var(--input-focus);
+  }
+  input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+  select{cursor:pointer;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid2 + .grid2,.grid2 + .f,.f + .grid2,.f + .f,.chips + .f{margin-top:10px}
+
+  /* ---------- CHIPS ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    background:var(--chip-bg);border:1px solid var(--chip-border);color:var(--chip-txt);
+    border-radius:999px;padding:5px 11px;font-size:11.5px;cursor:pointer;transition:.14s;
+    font-family:inherit;font-weight:600;line-height:1.3;
+  }
+  .chip:hover{border-color:var(--chip-hover-border);color:var(--chip-hover-txt)}
+  .chip:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .chip.active{
+    background:var(--chip-active-bg);border-color:var(--chip-active-border);
+    color:var(--chip-active-txt);box-shadow:var(--chip-active-shadow);
+  }
+
+  /* ---------- RANGE ---------- */
+  .range-row{display:flex;align-items:center;gap:11px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:5px;
+    background:var(--range-track);outline:none;cursor:pointer;min-width:0;
+  }
+  input[type=range]:focus-visible{outline:2px solid var(--accent2);outline-offset:4px;border-radius:8px}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 0 10px rgba(124,92,255,.7);border:2px solid var(--range-thumb-border);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;cursor:pointer;border:2px solid var(--range-thumb-border);
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+  }
+  input[type=number].range-val{
+    width:78px;min-width:78px;text-align:center;font-size:12px;font-weight:800;
+    font-variant-numeric:tabular-nums;background:var(--range-num-bg);
+    border:1px solid var(--input-border);border-radius:7px;padding:6px 7px;color:var(--accent2);
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  input[type=number].range-val::-webkit-inner-spin-button,
+  input[type=number].range-val::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .range-hint{
+    display:block;margin-top:5px;font-size:10.5px;color:var(--muted);
+    font-weight:500;text-transform:none;letter-spacing:0;
+  }
+  .range-unit{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+
+  /* ---------- PREVIEW ---------- */
+  .preview{
+    display:flex;flex-direction:column;background:var(--preview-bg);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:var(--preview-shadow);transition:.2s;min-height:0;
+  }
+  .tabs{
+    display:flex;align-items:center;gap:5px;padding:9px 11px;
+    border-bottom:1px solid var(--line);background:var(--tabbar-bg);flex-wrap:wrap;
+  }
+  .tab{
+    background:transparent;border:1px solid transparent;color:var(--tab-txt);
+    padding:7px 12px;border-radius:8px;font-size:11.5px;cursor:pointer;
+    font-family:inherit;font-weight:700;transition:.14s;letter-spacing:.02em;
+    min-height:34px;
+  }
+  .tab:hover{color:var(--txt)}
+  .tab:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .tab.active{background:var(--tab-bg);border-color:var(--tab-border);color:var(--tab-active-txt)}
+  .spacer{flex:1}
+  .counter{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.05em;padding-right:4px}
+  #output{
+    flex:1;overflow:auto;margin:0;padding:18px 20px;min-height:0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.3px;line-height:1.68;white-space:pre-wrap;
+    word-break:break-word;overflow-wrap:break-word;
+    color:var(--output-txt);tab-size:2;
+  }
+
+  /* ---------- TOAST ---------- */
+  #toast{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    padding:11px 22px;border-radius:11px;font-size:12.5px;font-weight:800;
+    opacity:0;transition:.3s;pointer-events:none;z-index:99;
+    box-shadow:0 10px 34px rgba(124,92,255,.5);
+    max-width:calc(100vw - 32px);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:12px 20px;border-top:1px solid var(--line);
+    background:var(--topbar-bg);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:11px;color:var(--muted);flex-wrap:wrap;
+    transition:background-color .2s,border-color .2s;
+  }
+  footer strong{color:var(--accent2)}
+  .footer-sep{opacity:.5}
+
+  .hidden{display:none !important}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:960px){
+    main{grid-template-columns:1fr;gap:14px;padding:14px;overflow:visible}
+    #form{overflow:visible;padding-right:0}
+    body{overflow:auto;height:auto}
+    .preview{min-height:420px;max-height:70vh}
+  }
+  @media(max-width:600px){
+    .topbar{padding:10px 14px;gap:10px}
+    .brand p{display:none}
+    .brand h1{font-size:14px}
+    .actions{width:100%}
+    .actions .btn{flex:1 1 auto;padding:10px 12px}
+    .btn{font-size:11.5px;padding:10px 13px}
+    .tab{padding:8px 11px;font-size:11px}
+    main{padding:12px;gap:12px}
+    .grid2{grid-template-columns:1fr}
+    .body{padding:12px 13px 14px}
+    summary{padding:11px 13px;font-size:12px}
+    #output{padding:14px 15px;font-size:11.5px}
+    footer{padding:10px 14px;font-size:10.5px}
+    .range-val{width:70px;min-width:70px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">🎬</div>
+    <div>
+      <h1>Prompt Studio <span>Audiovisual</span> <em class="version">v1.0</em></h1>
+      <p>Diseña prompts optimizados para Reels y vídeos con IA</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn theme-btn" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema">💻</button>
+    <button class="btn" id="btnCopy" aria-label="Copiar prompt">⧉ Copiar</button>
+    <button class="btn" id="btnTxt" aria-label="Descargar TXT">↓ .TXT</button>
+    <button class="btn" id="btnJson" aria-label="Descargar JSON">↓ .JSON</button>
+    <button class="btn danger" id="btnReset" aria-label="Reiniciar formulario">↺ Reset</button>
+  </div>
+</header>
+
+<main>
+  <aside id="form">
+
+    <!-- ============ IMPORTACIÓN INTELIGENTE ============ -->
+    <div class="import-panel">
+      <div class="import-header">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Importación inteligente</span>
+      </div>
+      <div class="import-body">
+        <textarea id="importText" aria-label="Texto para analizar" placeholder="Pega aquí un resumen, guion, tema de investigación, brief o descripción del vídeo. La IA detectará idioma, género, tono, audiencia, estilo visual y más."></textarea>
+        <div class="import-actions">
+          <button class="btn primary" id="btnAnalyze">🔍 Analizar texto</button>
+          <button class="btn" id="btnClearImport">Limpiar</button>
+          <span class="import-count" id="importCount" aria-live="polite">0 caracteres</span>
+        </div>
+        <div class="import-hint">Atajo: Ctrl/⌘ + Enter para analizar. Revisa las sugerencias antes de aplicarlas.</div>
+        <div id="suggestions" class="suggestions hidden"></div>
+      </div>
+    </div>
+
+    <!-- 1 -->
+    <details open>
+      <summary>1 · Proyecto &amp; Plataforma</summary>
+      <div class="body">
+        <label class="f">Nombre del proyecto
+          <input id="projectName" placeholder="Ej: Lanzamiento Zapatillas Nova">
+        </label>
+        <div class="grid2">
+          <label class="f">Plataforma
+            <select id="platform">
+              <option>Instagram Reels</option>
+              <option>TikTok</option>
+              <option>YouTube Shorts</option>
+              <option>Facebook Reels</option>
+              <option>LinkedIn</option>
+              <option>X (Twitter)</option>
+              <option>Kwai</option>
+              <option>Snapchat</option>
+              <option>Web / Landing page</option>
+            </select>
+          </label>
+          <label class="f">Objetivo
+            <select id="goal">
+              <option value="brand awareness">Brand awareness</option>
+              <option value="audience engagement">Engagement</option>
+              <option value="sales conversion">Conversión / ventas</option>
+              <option value="education">Educación</option>
+              <option value="entertainment">Entretenimiento</option>
+              <option value="traffic">Tráfico</option>
+              <option value="community growth">Comunidad</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="f">Idioma del contenido
+            <select id="language">
+              <option>Spanish</option>
+              <option>English</option>
+              <option>Portuguese</option>
+              <option>Bilingual Spanish/English</option>
+              <option>No spoken language</option>
+            </select>
+          </label>
+          <label class="f">Modelo IA destino
+            <select id="targetModel">
+              <option>Generic AI video model</option>
+              <option>Sora</option>
+              <option>Veo 3</option>
+              <option>Runway Gen-3</option>
+              <option>Pika</option>
+              <option>Kling</option>
+              <option>Luma Dream Machine</option>
+              <option>Hailuo / MiniMax</option>
+              <option>Midjourney Video</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2 -->
+    <details open>
+      <summary>2 · Formato &amp; Especificaciones técnicas</summary>
+      <div class="body">
+        <div class="grid2">
+          <label class="f">Aspect ratio
+            <select id="ratio">
+              <option>9:16 (vertical)</option>
+              <option>16:9 (horizontal)</option>
+              <option>1:1 (square)</option>
+              <option>4:5 (portrait)</option>
+              <option>3:4 (portrait)</option>
+              <option>2.35:1 (cinemascope)</option>
+              <option>21:9 (ultrawide)</option>
+            </select>
+          </label>
+          <label class="f">Resolución
+            <select id="resolution">
+              <option>1080x1920 (Full HD vertical)</option>
+              <option>720x1280 (HD vertical)</option>
+              <option>2160x3840 (4K vertical)</option>
+              <option>1080x1080 (square)</option>
+              <option>1920x1080 (Full HD horizontal)</option>
+              <option>3840x2160 (4K UHD)</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="f">Frame rate
+            <select id="fps">
+              <option>24</option><option>25</option><option selected>30</option>
+              <option>50</option><option>60</option><option>120</option>
+            </select>
+          </label>
+          <label class="f">Profundidad de campo
+            <select id="dof">
+              <option>Shallow depth of field (bokeh)</option>
+              <option>Medium depth of field</option>
+              <option>Deep focus (everything sharp)</option>
+              <option>Rack focus transitions</option>
+            </select>
+          </label>
+        </div>
+        <label class="f" style="margin-top:12px">Duración total
+          <div class="range-row">
+            <input type="range" id="duration" min="5" max="1800" step="5" value="30" aria-label="Duración total en segundos">
+            <input type="number" id="durationNum" min="5" max="1800" step="5" value="30" class="range-val" inputmode="numeric" aria-label="Duración total en segundos">
+            <span class="range-unit">s</span>
+          </div>
+          <small class="range-hint" id="durationFormatted">30 s</small>
+        </label>
+        <label class="f" style="margin-top:12px">Número de planos
+          <div class="range-row">
+            <input type="range" id="shotCount" min="1" max="100" step="1" value="8" aria-label="Número de planos">
+            <input type="number" id="shotCountNum" min="1" max="100" step="1" value="8" class="range-val" inputmode="numeric" aria-label="Número de planos">
+          </div>
+          <small class="range-hint" id="shotCountFormatted">8 planos</small>
+        </label>
+      </div>
+    </details>
+
+    <!-- 3 -->
+    <details>
+      <summary>3 · Tipo de contenido &amp; Género</summary>
+      <div class="body">
+        <div class="grid2">
+          <label class="f">Tipo de pieza
+            <select id="contentType">
+              <option>Reel</option>
+              <option>Short</option>
+              <option>Ad / Commercial</option>
+              <option>Tutorial</option>
+              <option>Storytelling piece</option>
+              <option>Vlog</option>
+              <option>Product demo</option>
+              <option>Testimonial</option>
+              <option>Behind the scenes</option>
+              <option>Stop motion piece</option>
+              <option>Animation</option>
+              <option>Time-lapse</option>
+              <option>Review</option>
+              <option>Unboxing</option>
+              <option>Trend / Challenge</option>
+              <option>Explainer video</option>
+            </select>
+          </label>
+          <label class="f">Género
+            <select id="genre">
+              <option>Comedy</option><option>Drama</option><option>Thriller</option>
+              <option>Documentary</option><option>Action</option><option>Romance</option>
+              <option>Sci-Fi</option><option>Horror</option><option>Fantasy</option>
+              <option>Educational</option><option>Lifestyle</option><option>Corporate</option>
+              <option>Fashion</option><option>Sports</option><option>Music video</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <!-- 4 -->
+    <details>
+      <summary>4 · Estilo visual &amp; Color</summary>
+      <div class="body">
+        <div class="grid2">
+          <label class="f">Estilo visual principal
+            <select id="visualStyle">
+              <option>Cinematic</option><option>Photorealistic</option>
+              <option>Hyperrealistic</option><option>3D render (CGI)</option>
+              <option>Anime</option><option>Cartoon / 2D animation</option>
+              <option>Claymation</option><option>Pixel art</option>
+              <option>Vintage film</option><option>Retro 80s</option>
+              <option>Cyberpunk</option><option>Minimalist</option>
+              <option>Editorial fashion</option><option>Documentary handheld</option>
+              <option>Found footage</option><option>VHS aesthetic</option>
+              <option>Dreamcore</option><option>Surreal</option>
+              <option>Film noir</option><option>Stop motion</option>
+            </select>
+          </label>
+          <label class="f">Color grading
+            <select id="colorGrade">
+              <option>Teal &amp; orange</option><option>Natural / neutral</option>
+              <option>Kodak Portra emulation</option><option>Bleach bypass</option>
+              <option>HDR vivid</option><option>Desaturated / muted</option>
+              <option>Sepia / warm vintage</option><option>Cross-processed</option>
+              <option>High-contrast black &amp; white</option>
+            </select>
+          </label>
+        </div>
+        <label class="f" style="margin-top:12px">Paleta de color</label>
+        <div class="chips" data-group="palette"></div>
+        <label class="f" style="margin-top:12px">Iluminación</label>
+        <div class="chips" data-group="lighting"></div>
+        <label class="f" style="margin-top:12px">Textura / atmósfera</label>
+        <div class="chips" data-group="texture"></div>
+      </div>
+    </details>
+
+    <!-- 5 -->
+    <details>
+      <summary>5 · Cámara &amp; Cinematografía</summary>
+      <div class="body">
+        <label class="f">Tamaño de plano</label>
+        <div class="chips" data-group="shotSize"></div>
+        <label class="f" style="margin-top:12px">Movimiento de cámara</label>
+        <div class="chips" data-group="cameraMove"></div>
+        <div class="grid2" style="margin-top:12px">
+          <label class="f">Óptica / Lente
+            <select id="lens">
+              <option>14mm ultra-wide</option><option>24mm wide</option>
+              <option selected>35mm</option><option>50mm</option>
+              <option>85mm portrait</option><option>135mm telephoto</option>
+              <option>Macro</option><option>Anamorphic</option>
+              <option>Fisheye</option><option>Tilt-shift</option>
+            </select>
+          </label>
+          <label class="f">Ángulo
+            <select id="angle">
+              <option>Eye-level</option><option>Low angle</option>
+              <option>High angle</option><option>Bird's-eye view</option>
+              <option>Worm's-eye view</option><option>Dutch angle</option>
+            </select>
+          </label>
+        </div>
+        <label class="f" style="margin-top:12px">Velocidad / Motion</label>
+        <div class="chips" data-group="speed"></div>
+      </div>
+    </details>
+
+    <!-- 6 -->
+    <details>
+      <summary>6 · Ritmo &amp; Edición</summary>
+      <div class="body">
+        <label class="f">Ritmo narrativo
+          <div class="range-row">
+            <input type="range" id="pacing" min="1" max="10" step="1" value="7" aria-label="Ritmo narrativo 1 a 10">
+            <input type="number" id="pacingNum" min="1" max="10" step="1" value="7" class="range-val" inputmode="numeric" aria-label="Ritmo narrativo">
+            <span class="range-unit">/10</span>
+          </div>
+        </label>
+        <label class="f" style="margin-top:12px">Transiciones</label>
+        <div class="chips" data-group="transitions"></div>
+        <label class="f" style="margin-top:12px">Efectos visuales</label>
+        <div class="chips" data-group="effects"></div>
+      </div>
+    </details>
+
+    <!-- 7 -->
+    <details>
+      <summary>7 · Audio &amp; Sonido</summary>
+      <div class="body">
+        <label class="f">Música</label>
+        <div class="chips" data-group="music"></div>
+        <label class="f" style="margin-top:12px">BPM
+          <div class="range-row">
+            <input type="range" id="bpm" min="60" max="180" step="5" value="110" aria-label="BPM de la música">
+            <input type="number" id="bpmNum" min="60" max="180" step="5" value="110" class="range-val" inputmode="numeric" aria-label="BPM de la música">
+            <span class="range-unit">BPM</span>
+          </div>
+        </label>
+        <div class="grid2" style="margin-top:12px">
+          <label class="f">Voz en off
+            <select id="voiceover">
+              <option>Yes</option><option>No</option>
+            </select>
+          </label>
+          <label class="f">Tipo de voz
+            <select id="voiceType">
+              <option>Warm female voice</option>
+              <option>Deep male voice</option>
+              <option>Neutral / androgynous voice</option>
+              <option>Energetic young voice</option>
+              <option>Narrator / documentary voice</option>
+              <option>None</option>
+            </select>
+          </label>
+        </div>
+        <label class="f" style="margin-top:12px">Diseño sonoro / SFX</label>
+        <div class="chips" data-group="sfx"></div>
+      </div>
+    </details>
+
+    <!-- 8 -->
+    <details>
+      <summary>8 · Texto en pantalla &amp; CTA</summary>
+      <div class="body">
+        <label class="f">Hook (texto en los primeros 2 s)
+          <input id="hookText" placeholder="Ej: Nadie te dijo esto sobre...">
+        </label>
+        <label class="f" style="margin-top:10px">Call to action
+          <input id="cta" placeholder="Ej: Sígueme para más / Link en bio">
+        </label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">Animación de texto
+            <select id="textAnim">
+              <option>Typewriter</option><option>Pop-in</option>
+              <option>Slide-in</option><option>Fade-in</option>
+              <option>Bounce</option><option>Kinetic typography</option>
+              <option>Static</option>
+            </select>
+          </label>
+          <label class="f">Subtítulos
+            <select id="subtitles">
+              <option>Burned-in auto captions</option>
+              <option>Minimal subtitles</option>
+              <option>No subtitles</option>
+              <option>Large highlighted word-by-word captions</option>
+            </select>
+          </label>
+        </div>
+        <label class="f" style="margin-top:12px">Tipografía</label>
+        <div class="chips" data-group="typography"></div>
+      </div>
+    </details>
+
+    <!-- 9 -->
+    <details>
+      <summary>9 · Sujeto &amp; Escena</summary>
+      <div class="body">
+        <label class="f">Sujeto principal
+          <input id="subject" placeholder="Ej: joven skater urbano / producto / mascota">
+        </label>
+        <label class="f" style="margin-top:10px">Acción / comportamiento
+          <input id="action" placeholder="Ej: salta un obstáculo al atardecer">
+        </label>
+        <label class="f" style="margin-top:10px">Escenario / Localización
+          <input id="setting" placeholder="Ej: azotea de hormigón en Ciudad de México">
+        </label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">Vestuario
+            <input id="wardrobe" placeholder="Ej: streetwear oversized">
+          </label>
+          <label class="f">Época / Era
+            <input id="era" placeholder="Ej: actual / años 90 / futurista">
+          </label>
+        </div>
+        <label class="f" style="margin-top:10px">Props / Objetos
+          <input id="props" placeholder="Ej: patineta, lata de spray, niebla">
+        </label>
+      </div>
+    </details>
+
+    <!-- 10 -->
+    <details>
+      <summary>10 · Narrativa &amp; Estructura</summary>
+      <div class="body">
+        <label class="f">Estructura narrativa
+          <select id="structure">
+            <option>AIDA (Attention–Interest–Desire–Action)</option>
+            <option>Hook → Value → CTA</option>
+            <option>Problem → Agitate → Solution</option>
+            <option>Three-act structure</option>
+            <option>Listicle / Top N</option>
+            <option>Before &amp; After</option>
+            <option>Loop (seamless repeat)</option>
+            <option>Mystery reveal</option>
+            <option>Day in the life</option>
+            <option>Tutorial step-by-step</option>
+          </select>
+        </label>
+        <label class="f" style="margin-top:10px">Beats / Desarrollo de la historia
+          <textarea id="storyBeats" placeholder="Ej: 0-3s hook visual, 3-10s problema, 10-20s solución, 20-30s CTA"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <!-- 11 -->
+    <details>
+      <summary>11 · Audiencia &amp; Tono</summary>
+      <div class="body">
+        <div class="grid2">
+          <label class="f">Audiencia objetivo
+            <input id="audience" placeholder="Ej: gamers 18-25 LATAM">
+          </label>
+          <label class="f">Rango de edad
+            <select id="ageRange">
+              <option>13–17</option><option selected>18–24</option>
+              <option>25–34</option><option>35–44</option>
+              <option>45–60</option><option>All ages</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">Tono
+            <select id="tone">
+              <option>Inspiring</option><option>Fun / playful</option>
+              <option>Serious</option><option>Emotional</option>
+              <option>Epic</option><option>Intimate</option>
+              <option>Provocative</option><option>Educational</option>
+              <option>Professional</option><option>Ironic / sarcastic</option>
+            </select>
+          </label>
+          <label class="f">Emoción objetivo
+            <select id="emotion">
+              <option>Curiosity</option><option>Excitement</option>
+              <option>Nostalgia</option><option>Trust</option>
+              <option>Desire</option><option>Surprise</option>
+              <option>Empathy</option><option>Urgency</option>
+              <option>Awe</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12 -->
+    <details>
+      <summary>12 · Restricciones &amp; Extras</summary>
+      <div class="body">
+        <label class="f">Negative prompt
+          <textarea id="negative" placeholder="Lo que NO debe aparecer">no text artifacts, no distorted faces, no extra limbs, no watermark, no logo distortion, no flickering frames, no morphing, no blurry motion</textarea>
+        </label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">Seed (opcional)
+            <input id="seed" placeholder="Ej: 42" inputmode="numeric">
+          </label>
+          <label class="f">Notas extra
+            <input id="extra" placeholder="Ej: mantener branding, color corporativo">
+          </label>
+        </div>
+      </div>
+    </details>
+
+  </aside>
+
+  <section class="preview">
+    <div class="tabs" role="tablist" aria-label="Vistas de salida">
+      <button class="tab active" data-tab="structured" role="tab" aria-selected="true">Prompt estructurado</button>
+      <button class="tab" data-tab="compact" role="tab" aria-selected="false">Prompt compacto</button>
+      <button class="tab" data-tab="json" role="tab" aria-selected="false">JSON</button>
+      <div class="spacer"></div>
+      <span class="counter" id="counter" aria-live="polite">0 caracteres</span>
+    </div>
+    <pre id="output" aria-live="polite"></pre>
+  </section>
+</main>
+
+<footer>
+  <span>Prompt Studio Audiovisual · <strong>v1.0</strong></span>
+  <span class="footer-sep">·</span>
+  <span>Hecho para creadores y directores que trabajan con IA</span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite">Copiado ✓</div>
+
+<script>
+/* =========================================================
+   TEMA (light / dark / system)
+   ========================================================= */
+let themePreference = window.__themePref || localStorage.getItem('theme-preference') || 'system';
+
+function resolveTheme() {
+  if (themePreference === 'system') {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  return themePreference;
+}
+
+function updateThemeButton() {
+  const btn = document.getElementById('themeBtn');
+  const actual = resolveTheme();
+  if (themePreference === 'system') {
+    btn.textContent = '💻';
+    btn.title = `Tema: sistema (${actual === 'light' ? 'claro' : 'oscuro'}) · clic para cambiar`;
+  } else if (themePreference === 'light') {
+    btn.textContent = '☀️';
+    btn.title = 'Tema: claro · clic para cambiar';
+  } else {
+    btn.textContent = '🌙';
+    btn.title = 'Tema: oscuro · clic para cambiar';
+  }
+}
+
+function applyTheme() {
+  const theme = resolveTheme();
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('theme-preference', themePreference);
+  updateThemeButton();
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  if (themePreference === 'system') themePreference = 'light';
+  else if (themePreference === 'light') themePreference = 'dark';
+  else themePreference = 'system';
+  applyTheme();
+});
+
+window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  if (themePreference === 'system') applyTheme();
+});
+
+updateThemeButton();
+
+/* =========================================================
+   GRUPOS DE CHIPS
+   ========================================================= */
+const GROUPS = {
+  palette: ["Warm tones","Cool tones","Monochrome","Pastel","Neon","Earth tones","High contrast","Muted","Vibrant","Duotone","Black & white","Gold accents"],
+  lighting: ["Natural light","Golden hour","Blue hour","Studio softbox","Neon lights","Hard light","Rembrandt","Backlight","Silhouette","Practical lights","Volumetric","Low key","High key","Candlelight","Overcast"],
+  texture: ["Film grain","Clean digital","Haze","Fog","Dust particles","Glossy","Matte","Wet look","Analog","Light leaks"],
+  shotSize: ["Extreme close-up","Close-up","Medium shot","Cowboy shot","Full shot","Wide shot","Extreme wide","Over-the-shoulder","POV","Aerial","Top-down","Dutch angle","Macro"],
+  cameraMove: ["Static","Pan","Tilt","Dolly in","Dolly out","Truck","Crane","Handheld","Gimbal","Orbit","Whip pan","Zoom in","Zoom out","Drone fly-through","Tracking shot","Push-in","Pull-back"],
+  speed: ["Slow motion","Real time","Time-lapse","Hyperlapse","Speed ramp","Freeze frame"],
+  transitions: ["Hard cuts","Match cut","Whip pan","Zoom transition","Glitch","Fade to black","Cross dissolve","L-cut","Jump cut","Seamless loop"],
+  effects: ["Motion blur","Chromatic aberration","Light leaks","Lens flare","Glitch","VHS artifacts","Particles","Slow shutter","Bloom","Film burn","Double exposure"],
+  music: ["Lo-fi","Hip-hop","Trap","Electronic","Cinematic orchestral","Pop","Rock","Jazz","Ambient","Reggaeton","Afrobeat","Phonk","Classical","No music"],
+  sfx: ["Whoosh","Riser","Impact","Foley","Ambient room tone","Pop","Click","Bass drop","Nature sounds","City ambience","Heartbeat"],
+  typography: ["Bold sans-serif","Elegant serif","Handwritten","Neon","Minimal","Kinetic typography","Brutalist","Retro","Condensed"],
+};
+
+document.querySelectorAll('.chips').forEach(container => {
+  const group = container.dataset.group;
+  (GROUPS[group] || []).forEach(value => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.value = value;
+    b.textContent = value;
+    b.addEventListener('click', () => { b.classList.toggle('active'); update(); });
+    container.appendChild(b);
+  });
+});
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const val = id => { const el = $(id); return el ? el.value.trim() : ''; };
+const num = id => { const el = $(id); return el ? Number(el.value) : 0; };
+const chips = group => [...document.querySelectorAll(`.chips[data-group="${group}"] .chip.active`)]
+                        .map(c => c.dataset.value);
+const arr = (a, fb = '') => (a && a.length) ? a.join(', ') : fb;
+
+function pacingWord(p) {
+  if (p <= 2) return 'very slow, contemplative pacing';
+  if (p <= 4) return 'slow-burn, deliberate pacing';
+  if (p <= 6) return 'balanced, rhythmic pacing';
+  if (p <= 8) return 'fast-paced, energetic editing';
+  return 'hyper-kinetic, rapid-fire editing';
+}
+
+function formatDuration(s) {
+  if (s < 60) return s + ' s';
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return sec ? `${m}m ${sec}s` : `${m} min`;
+}
+
+function durationText(s) {
+  if (s < 60) return s === 1 ? '1 second' : s + ' seconds';
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  const mText = m === 1 ? '1 minute' : m + ' minutes';
+  if (!sec) return mText;
+  const secText = sec === 1 ? '1 second' : sec + ' seconds';
+  return `${mText} ${secText}`;
+}
+
+/* =========================================================
+   RECOLECCIÓN DE DATOS
+   ========================================================= */
+function collect() {
+  return {
+    projectName: val('projectName'),
+    platform: val('platform'),
+    goal: val('goal'),
+    language: val('language'),
+    targetModel: val('targetModel'),
+
+    ratio: val('ratio'),
+    resolution: val('resolution'),
+    fps: val('fps'),
+    dof: val('dof'),
+    duration: num('duration'),
+    shotCount: num('shotCount'),
+
+    contentType: val('contentType'),
+    genre: val('genre'),
+
+    visualStyle: val('visualStyle'),
+    colorGrade: val('colorGrade'),
+    palette: chips('palette'),
+    lighting: chips('lighting'),
+    texture: chips('texture'),
+
+    shotSize: chips('shotSize'),
+    cameraMove: chips('cameraMove'),
+    lens: val('lens'),
+    angle: val('angle'),
+    speed: chips('speed'),
+
+    pacing: num('pacing'),
+    transitions: chips('transitions'),
+    effects: chips('effects'),
+
+    music: chips('music'),
+    bpm: num('bpm'),
+    voiceover: val('voiceover'),
+    voiceType: val('voiceType'),
+    sfx: chips('sfx'),
+
+    hookText: val('hookText'),
+    cta: val('cta'),
+    textAnim: val('textAnim'),
+    subtitles: val('subtitles'),
+    typography: chips('typography'),
+
+    subject: val('subject'),
+    action: val('action'),
+    setting: val('setting'),
+    wardrobe: val('wardrobe'),
+    era: val('era'),
+    props: val('props'),
+
+    structure: val('structure'),
+    storyBeats: val('storyBeats'),
+
+    audience: val('audience'),
+    ageRange: val('ageRange'),
+    tone: val('tone'),
+    emotion: val('emotion'),
+
+    negative: val('negative'),
+    seed: val('seed'),
+    extra: val('extra')
+  };
+}
+
+/* =========================================================
+   PROMPT ESTRUCTURADO (EN INGLÉS)
+   ========================================================= */
+function buildStructured(d) {
+  const L = [];
+  const durTxt = durationText(d.duration);
+
+  L.push('You are a senior audiovisual director, cinematographer and prompt engineer specialized in short-form and long-form video. You translate creative briefs into precise, production-ready prompts for AI video generation models.');
+  L.push('');
+
+  L.push('=== 1. OBJECTIVE ===');
+  let obj = `Create a ${d.contentType.toLowerCase()} piece with a total duration of ${durTxt}, in ${d.ratio} aspect ratio, in the ${d.genre.toLowerCase()} genre for ${d.platform}, optimized for ${d.goal}.`;
+  if (d.projectName) obj += ` Project name: "${d.projectName}".`;
+  L.push(obj);
+  L.push('');
+
+  L.push('=== 2. TECHNICAL SPECIFICATIONS ===');
+  L.push(`- Aspect ratio: ${d.ratio}`);
+  L.push(`- Resolution: ${d.resolution}`);
+  L.push(`- Frame rate: ${d.fps} fps`);
+  L.push(`- Total duration: ${durTxt}`);
+  L.push(`- Shot count: approximately ${d.shotCount} shots`);
+  L.push(`- Language: ${d.language}`);
+  L.push(`- Depth of field: ${d.dof}`);
+  L.push('');
+
+  L.push('=== 3. VISUAL STYLE ===');
+  L.push(`- Overall style: ${d.visualStyle}`);
+  L.push(`- Color grading: ${d.colorGrade}`);
+  if (d.palette.length)    L.push(`- Color palette: ${arr(d.palette)}`);
+  if (d.lighting.length)   L.push(`- Lighting: ${arr(d.lighting)}`);
+  if (d.texture.length)    L.push(`- Texture & atmosphere: ${arr(d.texture)}`);
+  L.push('');
+
+  L.push('=== 4. CAMERA & CINEMATOGRAPHY ===');
+  if (d.shotSize.length)   L.push(`- Shot sizes: ${arr(d.shotSize)}`);
+  if (d.cameraMove.length) L.push(`- Camera movement: ${arr(d.cameraMove)}`);
+  L.push(`- Lens: ${d.lens}`);
+  L.push(`- Camera angle: ${d.angle}`);
+  if (d.speed.length)      L.push(`- Motion speed: ${arr(d.speed)}`);
+  L.push('');
+
+  L.push('=== 5. PACING & EDITING ===');
+  L.push(`- Pacing: ${pacingWord(d.pacing)} (${d.pacing}/10)`);
+  if (d.transitions.length) L.push(`- Transitions: ${arr(d.transitions)}`);
+  if (d.effects.length)     L.push(`- Visual effects: ${arr(d.effects)}`);
+  L.push('');
+
+  L.push('=== 6. AUDIO & SOUND DESIGN ===');
+  if (d.music.length) L.push(`- Music: ${arr(d.music)} at approximately ${d.bpm} BPM`);
+  else                L.push(`- Music: none, ambient sound only`);
+  if (d.voiceover === 'Yes') L.push(`- Voice-over: ${d.voiceType} in ${d.language}`);
+  else                       L.push('- Voice-over: none');
+  if (d.sfx.length) L.push(`- Sound design: ${arr(d.sfx)}`);
+  L.push('');
+
+  L.push('=== 7. ON-SCREEN TEXT & GRAPHICS ===');
+  if (d.hookText) L.push(`- Hook text (first 2 seconds): "${d.hookText}"`);
+  if (d.cta)      L.push(`- Call to action: "${d.cta}"`);
+  L.push(`- Text animation: ${d.textAnim}`);
+  L.push(`- Subtitles: ${d.subtitles}`);
+  if (d.typography.length) L.push(`- Typography: ${arr(d.typography)}`);
+  L.push('');
+
+  L.push('=== 8. SUBJECT & SCENE ===');
+  if (d.subject)  L.push(`- Main subject: ${d.subject}`);
+  if (d.action)   L.push(`- Action: ${d.action}`);
+  if (d.setting)  L.push(`- Setting: ${d.setting}`);
+  if (d.wardrobe) L.push(`- Wardrobe: ${d.wardrobe}`);
+  if (d.props)    L.push(`- Props: ${d.props}`);
+  if (d.era)      L.push(`- Era / time period: ${d.era}`);
+  L.push('');
+
+  L.push('=== 9. NARRATIVE STRUCTURE ===');
+  L.push(`- Structure: ${d.structure}`);
+  if (d.storyBeats) L.push(`- Story beats: ${d.storyBeats}`);
+  L.push('');
+
+  L.push('=== 10. AUDIENCE & TONE ===');
+  if (d.audience) L.push(`- Target audience: ${d.audience}`);
+  L.push(`- Age range: ${d.ageRange}`);
+  L.push(`- Tone: ${d.tone}`);
+  L.push(`- Target emotion: ${d.emotion}`);
+  L.push('');
+
+  L.push('=== 11. CONSTRAINTS (NEGATIVE PROMPT) ===');
+  L.push(d.negative || 'no text artifacts, no distorted faces, no extra limbs, no watermark, no flickering, no morphing artifacts');
+  if (d.seed) L.push(`- Seed: ${d.seed}`);
+  if (d.extra) L.push(`- Additional notes: ${d.extra}`);
+  L.push('');
+
+  L.push('=== 12. OUTPUT REQUIREMENTS ===');
+  L.push(`Generate the video optimized for ${d.targetModel}. Maintain photorealistic detail, consistent lighting, coherent motion, natural physics and visual continuity across all ${d.shotCount} shots. Deliver exactly ${durTxt} in ${d.ratio} at ${d.fps} fps.`);
+  if (d.duration > 120) {
+    L.push('');
+    L.push(`Note: since the target duration is ${durTxt}, structure the generation as a coherent sequence of distinct scenes with consistent visual identity, character continuity and seamless transitions between shots. If the target model cannot generate this duration in a single pass, split it into a storyboard of sequential clips that maintain continuity.`);
+  }
+
+  return L.join('\n');
+}
+
+/* =========================================================
+   PROMPT COMPACTO (ONE-PARAGRAPH)
+   ========================================================= */
+function buildCompact(d) {
+  const parts = [];
+  const durTxt = durationText(d.duration);
+
+  parts.push(`A ${d.contentType.toLowerCase()} (${durTxt} long, ${d.ratio}, ${d.genre.toLowerCase()} genre) for ${d.platform}, optimized for ${d.goal}.`);
+  if (d.subject) parts.push(`Main subject: ${d.subject}${d.action ? ', ' + d.action : ''}${d.setting ? ' in ' + d.setting : ''}.`);
+  parts.push(`Visual style: ${d.visualStyle}, ${d.colorGrade} color grading${d.palette.length ? ', ' + arr(d.palette) + ' palette' : ''}${d.lighting.length ? ', ' + arr(d.lighting) + ' lighting' : ''}${d.texture.length ? ', ' + arr(d.texture) : ''}.`);
+  const cam = [];
+  if (d.shotSize.length) cam.push(arr(d.shotSize));
+  if (d.cameraMove.length) cam.push(arr(d.cameraMove));
+  cam.push(d.lens + ' lens');
+  cam.push(d.angle.toLowerCase() + ' angle');
+  if (d.speed.length) cam.push(arr(d.speed));
+  parts.push(`Camera: ${cam.join(', ')}.`);
+  const ed = [pacingWord(d.pacing)];
+  if (d.transitions.length) ed.push(arr(d.transitions));
+  if (d.effects.length) ed.push(arr(d.effects));
+  parts.push(`Editing: ${ed.join(', ')}.`);
+  const au = [];
+  au.push(d.music.length ? arr(d.music) + ' at ' + d.bpm + ' BPM' : 'no music');
+  if (d.voiceover === 'Yes') au.push(d.voiceType + ' voice-over in ' + d.language);
+  if (d.sfx.length) au.push('sound design: ' + arr(d.sfx));
+  parts.push(`Audio: ${au.join('; ')}.`);
+  if (d.hookText) parts.push(`Hook text: "${d.hookText}".`);
+  if (d.cta) parts.push(`CTA: "${d.cta}".`);
+  parts.push(`Subtitles: ${d.subtitles}; ${d.textAnim} text animation${d.typography.length ? '; typography: ' + arr(d.typography) : ''}.`);
+  parts.push(`Narrative: ${d.structure}. Tone: ${d.tone}, targeting ${d.emotion.toLowerCase()}${d.audience ? ' for ' + d.audience : ''} (${d.ageRange}).`);
+  parts.push(`Negative prompt: ${d.negative || 'no text artifacts, no distorted faces, no extra limbs, no watermark, no flickering'}.`);
+  parts.push(`Optimized for ${d.targetModel}, approximately ${d.shotCount} shots.`);
+  return parts.join(' ');
+}
+
+/* =========================================================
+   ANALIZADOR INTELIGENTE DE TEXTO
+   ========================================================= */
+function analyzeText(text) {
+  const t = ' ' + text.toLowerCase() + ' ';
+  const original = text;
+  const suggestions = [];
+  const push = (field, value, label, confidence) => {
+    if (!value) return;
+    suggestions.push({ field, value, label, confidence });
+  };
+
+  /* --- Idioma --- */
+  const esWords = ['el','la','los','las','de','que','y','en','un','una','es','por','con','para','como','del','al','se','su','lo','le','más','pero','sin','sobre','entre','cuando','muy','también','esto','esta','este','son','fue','ser','tiene'];
+  const enWords = ['the','and','of','to','in','a','an','is','that','for','with','as','on','this','it','be','by','from','or','at','was','are','were','been','has','have','had','will','would','can','could','should','what','which','who','when','where','why','how','their','they','you','your'];
+  const esCount = (t.match(new RegExp('\\b(' + esWords.join('|') + ')\\b','g')) || []).length;
+  const enCount = (t.match(new RegExp('\\b(' + enWords.join('|') + ')\\b','g')) || []).length;
+  if (esCount > 3 && esCount > enCount * 1.3) push('language', 'Spanish', 'Idioma', 'alta');
+  else if (enCount > 3 && enCount > esCount * 1.3) push('language', 'English', 'Idioma', 'alta');
+
+  /* --- Género --- */
+  const genreKeywords = {
+    'Comedy': ['funny','humor','comedia','joke','chiste','risa','divertido','meme','parodia'],
+    'Drama': ['drama','dramático','tragedia','emotivo','llanto','tristeza','conflicto','desgarrador'],
+    'Thriller': ['thriller','suspense','misterio','tensión','intriga','sospecha'],
+    'Documentary': ['documental','documentary','investigación','research','estudio','realidad','hechos','caso real'],
+    'Action': ['acción','action','pelea','fight','aventura','adventure','velocidad','speed','persecución','chase','explosión'],
+    'Romance': ['amor','romance','love','pareja','boda','corazón','romántico','cita'],
+    'Sci-Fi': ['sci-fi','ciencia ficción','futuro','future','espacio','space','tecnología','technology','robot','alien','ia','inteligencia artificial'],
+    'Horror': ['horror','terror','miedo','scary','escalofriante','fantasma','monstruo','susto'],
+    'Fantasy': ['fantasía','fantasy','magia','magic','dragón','hada','mundo mágico','hechizo'],
+    'Educational': ['educativo','educational','aprender','learn','lección','lesson','explicación','tutorial','curso','enseñar','teach','didáctico'],
+    'Lifestyle': ['lifestyle','estilo de vida','rutina','daily','hábitos','bienestar','wellness','moda','vida diaria'],
+    'Corporate': ['corporativo','corporate','empresa','business','negocio','b2b','profesional','marca','servicios'],
+    'Fashion': ['moda','fashion','ropa','estilo','outfit','tendencia','diseño','pasarela'],
+    'Sports': ['deporte','sports','fútbol','soccer','ejercicio','entrenamiento','workout','gym','running','atleta','competencia'],
+    'Music video': ['música','music','canción','song','videoclip','beat','melodía','ritmo musical']
+  };
+  for (const [genre, kws] of Object.entries(genreKeywords)) {
+    if (kws.some(kw => t.includes(kw))) push('genre', genre, 'Género', 'media');
+  }
+
+  /* --- Tipo de pieza --- */
+  const contentKeywords = {
+    'Tutorial': ['tutorial','how to','paso a paso','step by step','guía','guia','aprende a','cómo hacer'],
+    'Ad / Commercial': ['anuncio','commercial','ad ','oferta','promo','promoción','descuento','compra','buy','producto nuevo','lanzamiento'],
+    'Product demo': ['demo','review','reseña','producto','product','unboxing','hands on','prueba'],
+    'Vlog': ['vlog','mi día','rutina','day in','viaje','travel','diario'],
+    'Testimonial': ['testimonio','testimonial','experiencia','cliente','opinión','review','case study'],
+    'Behind the scenes': ['detrás de cámaras','behind the scenes','making of','backstage','cómo se hizo'],
+    'Storytelling piece': ['historia','story','cuento','relato','narrativa','anécdota'],
+    'Explainer video': ['explainer','cómo funciona','how it works','explicación','concepto']
+  };
+  for (const [type, kws] of Object.entries(contentKeywords)) {
+    if (kws.some(kw => t.includes(kw))) push('contentType', type, 'Tipo de pieza', 'alta');
+  }
+
+  /* --- Tono --- */
+  const toneKeywords = {
+    'Inspiring': ['inspirador','motivador','inspiring','motivational','inspiración','logro','success','éxito'],
+    'Fun / playful': ['divertido','fun','playful','juguetón','alegre','happy','humor','fiesta'],
+    'Serious': ['serio','formal','serious','riguroso','profesional','solemne'],
+    'Emotional': ['emotivo','emotional','sentimental','conmovedor','lágrimas','corazón'],
+    'Epic': ['épico','epic','grandioso','heroico','heroic','increíble','legendario'],
+    'Educational': ['educativo','educational','didáctico','aprendizaje','instructivo'],
+    'Professional': ['profesional','professional','corporativo','formal','empresarial'],
+    'Provocative': ['provocador','provocative','polémico','controvertido','shock','escándalo']
+  };
+  for (const [tone, kws] of Object.entries(toneKeywords)) {
+    if (kws.some(kw => t.includes(kw))) push('tone', tone, 'Tono', 'media');
+  }
+
+  /* --- Plataforma --- */
+  const platformKeywords = {
+    'TikTok': ['tiktok','viral','trend','challenge','for you'],
+    'Instagram Reels': ['instagram','reel','ig','reels','stories'],
+    'YouTube Shorts': ['youtube','shorts','yt'],
+    'LinkedIn': ['linkedin','b2b','profesional','corporativo','empresarial'],
+    'Facebook Reels': ['facebook','meta']
+  };
+  for (const [p, kws] of Object.entries(platformKeywords)) {
+    if (kws.some(kw => t.includes(kw))) push('platform', p, 'Plataforma', 'media');
+  }
+
+  /* --- Audiencia --- */
+  const audienceKeywords = {
+    'gamers': ['gamer','gaming','videojuego','video game','jugador','esports'],
+    'millennials': ['millennial','milénial'],
+    'Gen Z': ['gen z','zoomer','jóvenes','young people','teen','adolescente'],
+    'professionals': ['professional','empresa','b2b','corporativo','business','ejecutivo'],
+    'students': ['estudiante','student','universidad','escuela','school','colegio'],
+    'parents': ['padres','parents','familia','family','hijos','kids','mamá','papá'],
+    'entrepreneurs': ['emprendedor','entrepreneur','startup','negocio','fundador']
+  };
+  for (const [a, kws] of Object.entries(audienceKeywords)) {
+    if (kws.some(kw => t.includes(kw))) push('audience', a, 'Audiencia', 'media');
+  }
+
+  /* --- Estilo visual --- */
+  const styleKeywords = {
+    'Cinematic': ['cinematográfico','cinematic','film','película','cine','cineasta'],
+    'Photorealistic': ['fotorrealista','photorealistic','realista','real','hiperrealista'],
+    'Anime': ['anime','manga','otaku'],
+    'Minimalist': ['minimalista','minimalist','clean','limpio','sobrio'],
+    'Vintage film': ['vintage','retro','old','clásico','años 80','80s','90s','analógico'],
+    'Cyberpunk': ['cyberpunk','neon','futurista','neón','distopía','sci-fi urbano'],
+    'Documentary handheld': ['documental','handheld','cámara en mano','reportaje'],
+    '3D render (CGI)': ['3d','cgi','render','blender','animación 3d'],
+    'VHS aesthetic': ['vhs','grano','grain','casette','cinta'],
+    'Surreal': ['surrealista','surreal','onírico','dreamlike','extraño']
+  };
+  for (const [s, kws] of Object.entries(styleKeywords)) {
+    if (kws.some(kw => t.includes(kw))) push('visualStyle', s, 'Estilo visual', 'alta');
+  }
+
+  /* --- Emoción --- */
+  if (/amor|love|romance|amistad|friendship|empatía/.test(t)) push('emotion', 'Empathy', 'Emoción', 'media');
+  if (/éxito|success|logro|victoria|win|victory|triumph|ganar/.test(t)) push('emotion', 'Excitement', 'Emoción', 'media');
+  if (/misterio|mystery|secret|secreto|intriga|enigma/.test(t)) push('emotion', 'Curiosity', 'Emoción', 'alta');
+  if (/miedo|fear|horror|terror|scary|asombro/.test(t)) push('emotion', 'Surprise', 'Emoción', 'media');
+  if (/urgencia|urgency|ahora|now|último|last chance|limitado/.test(t)) push('emotion', 'Urgency', 'Emoción', 'media');
+  if (/nostalgia|recuerdo|memoria|pasado|años/.test(t)) push('emotion', 'Nostalgia', 'Emoción', 'media');
+
+  /* --- Música --- */
+  if (/energía|energy|fiesta|party|baile|dance|intenso/.test(t)) push('chips:music', 'Electronic', 'Música', 'baja');
+  if (/calma|relax|chill|suave|soft|tranquilo/.test(t)) push('chips:music', 'Lo-fi', 'Música', 'baja');
+  if (/épico|epic|orquestal|orchestral|dramático/.test(t)) push('chips:music', 'Cinematic orchestral', 'Música', 'baja');
+  if (/urbano|street|hip.?hop|rap|trap/.test(t)) push('chips:music', 'Hip-hop', 'Música', 'baja');
+
+  /* --- Sujeto --- */
+  const sentences = original.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 12);
+  if (sentences.length) {
+    const subject = sentences[0].slice(0, 200);
+    push('subject', subject, 'Sujeto / Tema', 'alta');
+  }
+
+  /* --- Acción --- */
+  const actionVerbs = ['crea','muestra','presenta','explica','demuestra','enseña','salta','corre','baila','cocina','construye','diseña','pinta','viaja','explora','descubre','prueba','compara','muestra cómo','shows','creates','jumps','runs','dances','cooks','builds','travels','explores','discovers','tests','compares','reveals','transforma','cambia'];
+  const actionHit = actionVerbs.find(v => t.includes(v));
+  if (actionHit) {
+    const idx = t.indexOf(actionHit);
+    const snippet = original.slice(Math.max(0, idx), Math.min(original.length, idx + 80)).trim();
+    push('action', snippet, 'Acción', 'baja');
+  }
+
+  /* --- Escenario --- */
+  const settingMatch = original.match(/\b(?:en|in|at)\s+(?:la|el|los|las|the|a|an)?\s*([A-Za-záéíóúñÁÉÍÓÚÑ\s]{4,50})/);
+  if (settingMatch) {
+    push('setting', settingMatch[1].trim().replace(/\s+/g, ' '), 'Escenario', 'baja');
+  }
+
+  /* --- Duración --- */
+  const durMatch = original.match(/(\d+)\s*(segundos?|seconds?|minutos?|minutes?|min|s\b)/i);
+  if (durMatch) {
+    let sec = parseInt(durMatch[1], 10);
+    if (/min/i.test(durMatch[2])) sec *= 60;
+    if (sec >= 5 && sec <= 1800) push('duration', sec, 'Duración', 'alta');
+  }
+
+  /* Ordenar y deduplicar */
+  const confOrder = { alta: 3, media: 2, baja: 1 };
+  suggestions.sort((a, b) => (confOrder[b.confidence] || 0) - (confOrder[a.confidence] || 0));
+  const seen = new Set();
+  return suggestions.filter(s => {
+    if (seen.has(s.field)) return false;
+    seen.add(s.field);
+    return true;
+  });
+}
+
+/* =========================================================
+   RENDER DE SUGERENCIAS
+   ========================================================= */
+function renderSuggestions(list) {
+  const container = $('suggestions');
+  if (!list.length) {
+    container.innerHTML = '<div class="suggest-empty">No se detectaron variables específicas. Completa el formulario manualmente.</div>';
+    container.classList.remove('hidden');
+    return;
+  }
+
+  let html = '<div class="suggest-title">💡 Variables detectadas — revisa y aplica:</div>';
+  html += '<div class="suggest-list">';
+  list.forEach((s, i) => {
+    const safeVal = String(s.value).replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    html += `<label class="suggest-row">
+      <input type="checkbox" checked data-index="${i}">
+      <span class="suggest-field">${s.label}</span>
+      <span class="suggest-value" title="${safeVal}">${safeVal}</span>
+      <span class="suggest-conf conf-${s.confidence}">${s.confidence}</span>
+    </label>`;
+  });
+  html += '</div>';
+  html += `<div class="suggest-actions">
+    <button id="applySuggestions" class="btn primary">✓ Aplicar seleccionados</button>
+    <button id="dismissSuggestions" class="btn">✕ Descartar</button>
+  </div>`;
+  container.innerHTML = html;
+  container.classList.remove('hidden');
+
+  $('applySuggestions').addEventListener('click', () => {
+    let applied = 0;
+    container.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+      const s = list[parseInt(cb.dataset.index, 10)];
+      if (applySuggestion(s)) applied++;
+    });
+    update();
+    toast(applied + ' variable(s) aplicadas ✓');
+    container.classList.add('hidden');
+  });
+
+  $('dismissSuggestions').addEventListener('click', () => {
+    container.classList.add('hidden');
+  });
+}
+
+function applySuggestion(s) {
+  const field = s.field;
+
+  if (field.startsWith('chips:')) {
+    const group = field.split(':')[1];
+    let found = false;
+    document.querySelectorAll(`.chips[data-group="${group}"] .chip`).forEach(ch => {
+      if (ch.dataset.value === s.value) { ch.classList.add('active'); found = true; }
+    });
+    return found;
+  }
+
+  const el = $(field);
+  if (!el) return false;
+
+  if (el.tagName === 'SELECT') {
+    for (const opt of el.options) {
+      if (opt.value === s.value || opt.text === s.value) {
+        el.value = opt.value;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  if (el.type === 'range') {
+    const n = Number(s.value);
+    if (isNaN(n)) return false;
+    const clamped = Math.max(Number(el.min), Math.min(Number(el.max), n));
+    el.value = clamped;
+    /* Sincronizar input numérico hermano */
+    const map = { duration: 'durationNum', shotCount: 'shotCountNum', pacing: 'pacingNum', bpm: 'bpmNum' };
+    if (map[el.id]) $(map[el.id]).value = clamped;
+    return true;
+  }
+
+  el.value = s.value;
+  return true;
+}
+
+/* =========================================================
+   ANÁLISIS: EVENTOS
+   ========================================================= */
+function runAnalysis() {
+  const text = $('importText').value;
+  if (text.trim().length < 15) {
+    toast('Pega un texto más largo para analizar');
+    return;
+  }
+  const suggestions = analyzeText(text);
+  renderSuggestions(suggestions);
+}
+
+$('btnAnalyze').addEventListener('click', runAnalysis);
+
+$('btnClearImport').addEventListener('click', () => {
+  $('importText').value = '';
+  $('importCount').textContent = '0 caracteres';
+  $('suggestions').classList.add('hidden');
+  $('suggestions').innerHTML = '';
+});
+
+$('importText').addEventListener('input', () => {
+  $('importCount').textContent = $('importText').value.length.toLocaleString('es') + ' caracteres';
+});
+
+$('importText').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    runAnalysis();
+  }
+});
+
+/* =========================================================
+   RENDER + UI
+   ========================================================= */
+let currentTab = 'structured';
+let lastData = null, lastStructured = '', lastCompact = '';
+let updateTimer = null;
+
+function scheduleUpdate() {
+  if (updateTimer) clearTimeout(updateTimer);
+  updateTimer = setTimeout(update, 80);
+}
+
+function update() {
+  lastData = collect();
+  lastStructured = buildStructured(lastData);
+  lastCompact = buildCompact(lastData);
+
+  /* Hints */
+  $('durationFormatted').textContent = formatDuration(lastData.duration);
+  const perShot = (lastData.duration / Math.max(1, lastData.shotCount)).toFixed(1);
+  $('shotCountFormatted').textContent = `${lastData.shotCount} plano${lastData.shotCount === 1 ? '' : 's'} · ≈ ${perShot} s/plano`;
+
+  render();
+}
+
+function render() {
+  const out = $('output');
+  let text = '';
+
+  if (currentTab === 'structured') {
+    text = lastStructured;
+  } else if (currentTab === 'compact') {
+    text = lastCompact;
+  } else {
+    text = JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      targetModel: lastData.targetModel,
+      prompt: { structured: lastStructured, compact: lastCompact },
+      config: lastData
+    }, null, 2);
+  }
+
+  out.textContent = text;
+  $('counter').textContent = text.length.toLocaleString('es') + ' caracteres';
+}
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    currentTab = tab.dataset.tab;
+    render();
+  });
+});
+
+/* =========================================================
+   SINCRONIZACIÓN RANGE ↔ NÚMERO
+   ========================================================= */
+const RANGE_PAIRS = [
+  { range: 'duration', num: 'durationNum', min: 5, max: 1800, def: 30 },
+  { range: 'shotCount', num: 'shotCountNum', min: 1, max: 100, def: 8 },
+  { range: 'pacing', num: 'pacingNum', min: 1, max: 10, def: 7 },
+  { range: 'bpm', num: 'bpmNum', min: 60, max: 180, def: 110 },
+];
+
+$('form').addEventListener('input', (e) => {
+  const t = e.target;
+
+  /* Range → número */
+  RANGE_PAIRS.forEach(p => { if (t.id === p.range) $(p.num).value = t.value; });
+
+  /* Número → range */
+  RANGE_PAIRS.forEach(p => { if (t.id === p.num) $(p.range).value = t.value; });
+
+  /* Actualización inmediata para controles no textuales; debounce para texto */
+  if (t.tagName === 'SELECT' || t.type === 'range' || t.type === 'number' || t.type === 'checkbox') {
+    update();
+  } else {
+    scheduleUpdate();
+  }
+});
+
+$('form').addEventListener('change', update);
+
+/* Clamp en change/blur para inputs numéricos */
+RANGE_PAIRS.forEach(p => {
+  $(p.num).addEventListener('change', (e) => {
+    let v = Number(e.target.value);
+    if (isNaN(v)) v = p.def;
+    v = Math.max(p.min, Math.min(p.max, v));
+    e.target.value = v;
+    $(p.range).value = v;
+    update();
+  });
+});
+
+/* Toast */
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* Descarga */
+function download(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Descargado: ' + filename);
+}
+
+const slug = () => (lastData.projectName || 'audiovisual-prompt')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audiovisual-prompt';
+
+$('btnCopy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('output').textContent);
+    toast('Prompt copiado ✓');
+  } catch {
+    const r = document.createRange();
+    r.selectNodeContents($('output'));
+    const s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    try { document.execCommand('copy'); toast('Prompt copiado ✓'); } catch { toast('No se pudo copiar'); }
+  }
+});
+
+$('btnTxt').addEventListener('click', () => {
+  download(slug() + '.txt', $('output').textContent, 'text/plain;charset=utf-8');
+});
+
+$('btnJson').addEventListener('click', () => {
+  const json = JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    targetModel: lastData.targetModel,
+    prompt: { structured: lastStructured, compact: lastCompact },
+    config: lastData
+  }, null, 2);
+  download(slug() + '.json', json, 'application/json');
+});
+
+$('btnReset').addEventListener('click', () => {
+  document.querySelectorAll('#form input, #form select, #form textarea').forEach(el => {
+    if (el.type === 'range' || el.type === 'number') {
+      if (el.id === 'duration' || el.id === 'durationNum') el.value = 30;
+      if (el.id === 'shotCount' || el.id === 'shotCountNum') el.value = 8;
+      if (el.id === 'pacing' || el.id === 'pacingNum') el.value = 7;
+      if (el.id === 'bpm' || el.id === 'bpmNum') el.value = 110;
+    } else if (el.tagName === 'SELECT') {
+      el.selectedIndex = 0;
+    } else {
+      el.value = '';
+    }
+  });
+  document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
+  $('negative').value = 'no text artifacts, no distorted faces, no extra limbs, no watermark, no logo distortion, no flickering frames, no morphing, no blurry motion';
+  $('importText').value = '';
+  $('importCount').textContent = '0 caracteres';
+  $('suggestions').classList.add('hidden');
+  $('suggestions').innerHTML = '';
+  update();
+  toast('Formulario reiniciado ↺');
+});
+
+/* Arranque */
+update();
+</script>
+</body>
+</html>
